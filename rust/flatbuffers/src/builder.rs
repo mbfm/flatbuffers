@@ -23,6 +23,7 @@ use core::iter::{DoubleEndedIterator, ExactSizeIterator};
 use core::marker::PhantomData;
 use core::ops::{Add, AddAssign, Deref, DerefMut, Index, IndexMut, Sub, SubAssign};
 use core::ptr::write_bytes;
+use core::slice::from_raw_parts;
 
 #[cfg(feature = "std")]
 use std::collections::HashMap;
@@ -32,6 +33,7 @@ use crate::primitives::*;
 use crate::push::{Push, PushAlignment};
 use crate::read_scalar;
 use crate::table::Table;
+use crate::union::{TaggedUnion, UnionVectorWIPOffsets, UnionWIPOffset};
 use crate::vector::Vector;
 use crate::vtable::{field_index_to_field_offset, VTable};
 use crate::vtable_writer::VTableWriter;
@@ -126,6 +128,12 @@ struct FieldLoc {
     id: VOffsetT,
 }
 
+/// Trait to mark ability of building vector
+/// using associated type
+pub trait BuildVector<'a: 'b, 'b> {
+    type VectorBuilder;
+}
+
 /// FlatBufferBuilder builds a FlatBuffer through manipulating its internal
 /// state. It has an owned `Vec<u8>` that grows as needed (up to the hardcoded
 /// limit of 2GiB, which is set by the FlatBuffers format).
@@ -146,6 +154,11 @@ pub struct FlatBufferBuilder<'fbb, A: Allocator = DefaultAllocator> {
     strings_pool: HashMap<String, WIPOffset<&'fbb str>>,
     #[cfg(not(feature = "std"))]
     strings_pool: Vec<WIPOffset<&'fbb str>>,
+
+    // vector to cache union tags to be pushed
+    // when vector of union values is complete
+    pending_tags: Vec<u8>,
+    pending_tags_count: usize,
 
     _phantom: PhantomData<&'fbb ()>,
 }
@@ -262,6 +275,9 @@ impl<'fbb, A: Allocator> FlatBufferBuilder<'fbb, A> {
             #[cfg(not(feature = "std"))]
             strings_pool: Vec::new(),
 
+            pending_tags: Vec::new(),
+            pending_tags_count: 0,
+
             _phantom: PhantomData,
         }
     }
@@ -335,6 +351,9 @@ impl<'fbb, A: Allocator> FlatBufferBuilder<'fbb, A> {
 
         self.min_align = 0;
         self.strings_pool.clear();
+
+        self.pending_tags.clear();
+        self.pending_tags_count = 0;
     }
 
     /// Fallible version of [`push`](Self::push).
@@ -396,6 +415,16 @@ impl<'fbb, A: Allocator> FlatBufferBuilder<'fbb, A> {
         let off = self.try_push(x)?;
         self.track_field(slotoff, off.value());
         Ok(())
+    }
+
+    /// Push a `UnionWIPOffset` into a started vector.
+    #[inline]
+    pub fn push_union_vector_item<T: TaggedUnion>(&mut self, x: UnionWIPOffset<T>) {
+        self.assert_nested("push_union_vector_item");
+        self.pending_tags_count -= 1;
+        let tag_value = x.tag().into();
+        self.pending_tags[self.pending_tags_count] = tag_value;
+        self.push(x.value_offset());
     }
 
     /// Push a Push'able value onto the front of the in-progress data, and
@@ -502,6 +531,57 @@ impl<'fbb, A: Allocator> FlatBufferBuilder<'fbb, A> {
     pub fn end_vector<T: Push>(&mut self, num_elems: usize) -> WIPOffset<Vector<'fbb, T>> {
         self.try_end_vector::<T>(num_elems)
             .expect("Flatbuffer allocation failure")
+    }
+
+    /// Start a union Vector write.
+    ///
+    /// Asserts that the builder is not in a nested state.
+    ///
+    /// Users who choose to create vectors manually using this
+    /// function will want to use `push_union` to add values.
+    #[inline]
+    pub fn start_union_vector<T: TaggedUnion>(&mut self, num_items: usize) {
+        self.assert_not_nested(
+            "start_union_vector can not be called when a table or vector is under construction",
+        );
+        self.nested = true;
+        assert!(self.pending_tags.is_empty(), "pending tags not empty");
+        self.pending_tags_count = num_items;
+        self.pending_tags.resize(num_items, 0);
+        self.align(
+            num_items * WIPOffset::<T>::size(),
+            WIPOffset::<T>::alignment().max_of(SIZE_UOFFSET),
+        );
+    }
+
+    /// End a union Vector write.
+    ///
+    /// Note that the `num_elems` parameter is the number of written items, not
+    /// the byte count.
+    ///
+    /// Asserts that the builder is in a nested state.
+    #[inline]
+    pub fn end_union_vector<T: TaggedUnion>(
+        &mut self,
+        num_elems: usize,
+    ) -> UnionVectorWIPOffsets<'fbb, T> {
+        self.assert_nested("end_union_vector");
+        self.nested = false;
+        assert!(
+            self.pending_tags.len() == num_elems && self.pending_tags_count == 0,
+            "not enough union values"
+        );
+        let o = self.push::<UOffsetT>(num_elems as UOffsetT);
+        let tags_len = num_elems * u8::size();
+        self.align(tags_len, u8::alignment().max_of(SIZE_UOFFSET));
+
+        let bytes = {
+            let ptr = self.pending_tags.as_ptr();
+            unsafe { from_raw_parts(ptr, tags_len) }
+        };
+        self.push_bytes_unprefixed(bytes);
+        let t = self.push::<UOffsetT>(num_elems as UOffsetT);
+        UnionVectorWIPOffsets::new(WIPOffset::new(t.value()), WIPOffset::new(o.value()))
     }
 
     /// Fallible version of [`create_shared_string`](Self::create_shared_string).
@@ -635,6 +715,37 @@ impl<'fbb, A: Allocator> FlatBufferBuilder<'fbb, A> {
     pub fn create_byte_string(&mut self, data: &[u8]) -> WIPOffset<&'fbb [u8]> {
         self.try_create_byte_string(data)
             .expect("Flatbuffer allocation failure")
+    }
+
+    /// Create a vector of union values offsets.
+    #[inline]
+    pub fn create_vector_of_unions<'a: 'b, 'b, T: TaggedUnion + 'b>(
+        &'a mut self,
+        items: &'b [UnionWIPOffset<T>],
+    ) -> UnionVectorWIPOffsets<'fbb, T> {
+        self.assert_not_nested("create_vector_of_unions can not be called when a table or vector is under construction");
+        let item_size = WIPOffset::<T>::size();
+        let items_offsets = self.reserve_vector::<WIPOffset<T>>(items.len());
+
+        let tag_size = T::Tag::size();
+        let tags_offsets = self.reserve_vector::<T::Tag>(items.len());
+
+        let mut items_head = self.allocator.len() - items_offsets.1.value() as usize;
+        let mut tags_head = self.allocator.len() - tags_offsets.1.value() as usize;
+
+        for i in (0..items.len()).rev() {
+            items_head -= item_size;
+            tags_head -= tag_size;
+            {
+                let (dst, rest) = (&mut self.allocator[items_head..]).split_at_mut(item_size);
+                unsafe { items[i].value_offset().push(dst, rest.len()) };
+            }
+            {
+                let (dst, rest) = (&mut self.allocator[tags_head..]).split_at_mut(tag_size);
+                unsafe { items[i].tag().push(dst, rest.len()) };
+            }
+        }
+        UnionVectorWIPOffsets::new(tags_offsets.0, items_offsets.0)
     }
 
     /// Fallible version of [`create_vector`](Self::create_vector).
@@ -1038,6 +1149,24 @@ impl<'fbb, A: Allocator> FlatBufferBuilder<'fbb, A> {
         self.allocator[n.range_to(n + x.len())].copy_from_slice(x);
 
         Ok(n.to_forward_index(&self.allocator) as UOffsetT)
+    }
+
+    /// Reserves space for a vector of items.
+    /// Returns a tuple containing `WIPOffset` to the allocated vector
+    /// and `WIPOffset` pointing immediately behind the vector
+    #[inline]
+    pub fn reserve_vector<T: Push>(
+        &mut self,
+        num_elems: usize,
+    ) -> (WIPOffset<Vector<'fbb, T::Output>>, WIPOffset<T>) {
+        let sequence_size = num_elems * T::size();
+        self.align(sequence_size, T::alignment().max_of(SIZE_UOFFSET));
+        let sequence_end = WIPOffset::new(self.used_space() as UOffsetT);
+        self.make_space(sequence_size);
+        (
+            WIPOffset::new(self.push::<UOffsetT>(num_elems as UOffsetT).value()),
+            sequence_end,
+        )
     }
 
     #[inline]
