@@ -1115,7 +1115,7 @@ class RustGenerator : public BaseGenerator {
     code_ += "#[derive(Debug, Clone, PartialEq)]";
     code_ += "{{ACCESS_TYPE}} enum {{ENUM_OTY}} {";
     code_ += "    NONE,";
-    ForAllUnionObjectVariantsBesidesNone(enum_def, [&](const EnumVal&) {
+    ForAllUnionObjectVariantsBesidesNone(enum_def, [&]([[maybe_unused]] const EnumVal&) {
       code_ += "{{NATIVE_VARIANT}}(alloc::boxed::Box<{{NATIVE_U_ELEMENT_TYPE}}>),";
     });
     code_ += "}";
@@ -1137,7 +1137,7 @@ class RustGenerator : public BaseGenerator {
     code_ += "    pub fn {{ENUM_FN}}_type(&self) -> {{ENUM_TY}} {";
     code_ += "        match self {";
     code_ += "            Self::NONE => {{ENUM_TY}}::NONE,";
-    ForAllUnionObjectVariantsBesidesNone(enum_def, [&](const EnumVal&) {
+    ForAllUnionObjectVariantsBesidesNone(enum_def, [&]([[maybe_unused]] const EnumVal&) {
       code_ +=
           "        Self::{{NATIVE_VARIANT}}(_) => {{ENUM_TY}}::"
           "{{VARIANT_NAME}},";
@@ -1155,7 +1155,7 @@ class RustGenerator : public BaseGenerator {
         " {";
     code_ += "        match self {";
     code_ += "            Self::NONE => None,";
-    ForAllUnionObjectVariantsBesidesNone(enum_def, [&](const EnumVal& ev) {
+    ForAllUnionObjectVariantsBesidesNone(enum_def, [&]([[maybe_unused]] const EnumVal& ev) {
       if (IsString(ev.union_type)) {
         code_.SetValue("PACK_FUNCTION_CALL", "fbb.create_string(v.as_str())");
       } else if (IsStruct(ev.union_type)) {
@@ -1172,7 +1172,7 @@ class RustGenerator : public BaseGenerator {
     code_ += "    }";
 
     // Generate some accessors;
-    ForAllUnionObjectVariantsBesidesNone(enum_def, [&](const EnumVal&) {
+    ForAllUnionObjectVariantsBesidesNone(enum_def, [&]([[maybe_unused]] const EnumVal&) {
       // Move accessor.
       code_ += "";
       code_ +=
@@ -2424,7 +2424,7 @@ class RustGenerator : public BaseGenerator {
             code_ += "    match self.{{UNION_TYPE_METHOD}}() {";
             code_ += "        {{ENUM_TY}}::NONE => (),";
             ForAllUnionObjectVariantsBesidesNone(
-                enum_def, [&](const EnumVal&) {
+                enum_def, [&]([[maybe_unused]] const EnumVal&) {
               code_.SetValue("FIELD", namer_.Field(field));
               code_ += "        {{ENUM_TY}}::{{VARIANT_NAME}} => {";
               code_ +=
