@@ -345,7 +345,7 @@ static bool GenerateRustModuleRootFile(const Parser& parser,
   return success;
 }
 
-bool IsUnionKey(const FieldDef& field) {
+static bool IsUnionKey(const FieldDef& field) {
   const FullType full_type = GetFullType(field.value.type);
   return full_type == ftUnionKey || full_type == ftVectorOfUnionKey;
 }
@@ -1115,7 +1115,7 @@ class RustGenerator : public BaseGenerator {
     code_ += "#[derive(Debug, Clone, PartialEq)]";
     code_ += "{{ACCESS_TYPE}} enum {{ENUM_OTY}} {";
     code_ += "    NONE,";
-    ForAllUnionObjectVariantsBesidesNone(enum_def, [&](const EnumVal& ev) {
+    ForAllUnionObjectVariantsBesidesNone(enum_def, [&](const EnumVal&) {
       code_ += "{{NATIVE_VARIANT}}(alloc::boxed::Box<{{NATIVE_U_ELEMENT_TYPE}}>),";
     });
     code_ += "}";
@@ -1137,7 +1137,7 @@ class RustGenerator : public BaseGenerator {
     code_ += "    pub fn {{ENUM_FN}}_type(&self) -> {{ENUM_TY}} {";
     code_ += "        match self {";
     code_ += "            Self::NONE => {{ENUM_TY}}::NONE,";
-    ForAllUnionObjectVariantsBesidesNone(enum_def, [&](const EnumVal& ev) {
+    ForAllUnionObjectVariantsBesidesNone(enum_def, [&](const EnumVal&) {
       code_ +=
           "        Self::{{NATIVE_VARIANT}}(_) => {{ENUM_TY}}::"
           "{{VARIANT_NAME}},";
@@ -1172,7 +1172,7 @@ class RustGenerator : public BaseGenerator {
     code_ += "    }";
 
     // Generate some accessors;
-    ForAllUnionObjectVariantsBesidesNone(enum_def, [&](const EnumVal& ev) {
+    ForAllUnionObjectVariantsBesidesNone(enum_def, [&](const EnumVal&) {
       // Move accessor.
       code_ += "";
       code_ +=
@@ -2424,7 +2424,7 @@ class RustGenerator : public BaseGenerator {
             code_ += "    match self.{{UNION_TYPE_METHOD}}() {";
             code_ += "        {{ENUM_TY}}::NONE => (),";
             ForAllUnionObjectVariantsBesidesNone(
-                enum_def, [&](const EnumVal& ev) {
+                enum_def, [&](const EnumVal&) {
               code_.SetValue("FIELD", namer_.Field(field));
               code_ += "        {{ENUM_TY}}::{{VARIANT_NAME}} => {";
               code_ +=
@@ -3443,8 +3443,7 @@ class RustGenerator : public BaseGenerator {
     }
     code_ += "extern crate alloc;";
     code_ += "extern crate flatbuffers;";
-    code_ +=
-        indent + "use self::flatbuffers::{EndianScalar, Follow, TaggedUnion};";
+    code_ += "use self::flatbuffers::{EndianScalar, Follow, TaggedUnion};";
   }
 
   // Set up the correct namespace. This opens a namespace if the current
