@@ -136,22 +136,14 @@ impl ::flatbuffers::Verifiable for GameMessageWrapper<'_> {
         v: &mut ::flatbuffers::Verifier, pos: usize
     ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
         v.visit_table(pos)?
-            .visit_union::<GameMessage, _>("Message_type", Self::VT_MESSAGE_TYPE, "Message", Self::VT_MESSAGE, false, |key, v, pos| {
-                match key {
-                    GameMessage::PlayerStatEvent => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<PlayerStatEvent>>("GameMessage::PlayerStatEvent", pos),
-                    GameMessage::PlayerSpectate => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<PlayerSpectate>>("GameMessage::PlayerSpectate", pos),
-                    GameMessage::PlayerInputChange => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<PlayerInputChange>>("GameMessage::PlayerInputChange", pos),
-                    _ => Ok(()),
-                }
-            })?
-            .finish();
+            .visit_union::<GameMessageUnionValue>("Message_type", Self::VT_MESSAGE_TYPE, "Message", Self::VT_MESSAGE, false)?            .finish();
         Ok(())
     }
 }
 
 pub struct GameMessageWrapperArgs {
     pub Message_type: GameMessage,
-    pub Message: Option<::flatbuffers::WIPOffset<::flatbuffers::UnionWIPOffset>>,
+    pub Message: Option<::flatbuffers::WIPOffset<GameMessageUnionValue>>,
 }
 
 impl<'a> Default for GameMessageWrapperArgs {
@@ -176,7 +168,7 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> GameMessageWrapperBuilder<'a,
     }
 
     #[inline]
-    pub fn add_Message(&mut self, Message: ::flatbuffers::WIPOffset<::flatbuffers::UnionWIPOffset>) {
+    pub fn add_Message(&mut self, Message: ::flatbuffers::WIPOffset<GameMessageUnionValue>) {
         self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(GameMessageWrapper::VT_MESSAGE, Message);
     }
 

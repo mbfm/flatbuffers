@@ -66,3 +66,4 @@ impl<'a> ::flatbuffers::Verifiable for Color {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for Color {}
+

@@ -62,3 +62,4 @@ impl<'a> ::flatbuffers::Verifiable for LongEnum {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for LongEnum {}
+

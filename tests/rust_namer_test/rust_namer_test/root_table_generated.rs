@@ -96,20 +96,14 @@ impl ::flatbuffers::Verifiable for RootTable<'_> {
         v: &mut ::flatbuffers::Verifier, pos: usize
     ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
         v.visit_table(pos)?
-            .visit_union::<FieldUnion, _>("field42_type", Self::VT_FIELD42_TYPE, "field42", Self::VT_FIELD42, false, |key, v, pos| {
-                match key {
-                    FieldUnion::f => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<FieldTable>>("FieldUnion::f", pos),
-                    _ => Ok(()),
-                }
-            })?
-            .finish();
+            .visit_union::<FieldUnionUnionValue>("field42_type", Self::VT_FIELD42_TYPE, "field42", Self::VT_FIELD42, false)?            .finish();
         Ok(())
     }
 }
 
 pub struct RootTableArgs {
     pub field42_type: FieldUnion,
-    pub field42: Option<::flatbuffers::WIPOffset<::flatbuffers::UnionWIPOffset>>,
+    pub field42: Option<::flatbuffers::WIPOffset<FieldUnionUnionValue>>,
 }
 
 impl<'a> Default for RootTableArgs {
@@ -134,7 +128,7 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> RootTableBuilder<'a, 'b, A> {
     }
 
     #[inline]
-    pub fn add_field42(&mut self, field42: ::flatbuffers::WIPOffset<::flatbuffers::UnionWIPOffset>) {
+    pub fn add_field42(&mut self, field42: ::flatbuffers::WIPOffset<FieldUnionUnionValue>) {
         self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(RootTable::VT_FIELD42, field42);
     }
 

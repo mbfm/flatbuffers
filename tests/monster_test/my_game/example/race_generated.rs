@@ -105,3 +105,4 @@ impl<'a> ::flatbuffers::Verifiable for Race {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for Race {}
+

@@ -101,3 +101,4 @@ impl<'a> ::flatbuffers::Verifiable for OptionalByte {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for OptionalByte {}
+

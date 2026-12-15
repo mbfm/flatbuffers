@@ -101,3 +101,4 @@ impl<'a> ::flatbuffers::Verifiable for TestEnum {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for TestEnum {}
+

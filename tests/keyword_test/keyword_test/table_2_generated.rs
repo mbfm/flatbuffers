@@ -116,21 +116,14 @@ impl ::flatbuffers::Verifiable for Table2<'_> {
         v: &mut ::flatbuffers::Verifier, pos: usize
     ) -> Result<(), ::flatbuffers::InvalidFlatbuffer> {
         v.visit_table(pos)?
-            .visit_union::<KeywordsInUnion, _>("type_type", Self::VT_TYPE_TYPE, "type_", Self::VT_TYPE_, false, |key, v, pos| {
-                match key {
-                    KeywordsInUnion::static_ => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<KeywordsInTable>>("KeywordsInUnion::static_", pos),
-                    KeywordsInUnion::internal => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<KeywordsInTable>>("KeywordsInUnion::internal", pos),
-                    _ => Ok(()),
-                }
-            })?
-            .finish();
+            .visit_union::<KeywordsInUnionUnionValue>("type_type", Self::VT_TYPE_TYPE, "type_", Self::VT_TYPE_, false)?            .finish();
         Ok(())
     }
 }
 
 pub struct Table2Args {
     pub type_type: KeywordsInUnion,
-    pub type_: Option<::flatbuffers::WIPOffset<::flatbuffers::UnionWIPOffset>>,
+    pub type_: Option<::flatbuffers::WIPOffset<KeywordsInUnionUnionValue>>,
 }
 
 impl<'a> Default for Table2Args {
@@ -155,7 +148,7 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> Table2Builder<'a, 'b, A> {
     }
 
     #[inline]
-    pub fn add_type_(&mut self, type_: ::flatbuffers::WIPOffset<::flatbuffers::UnionWIPOffset>) {
+    pub fn add_type_(&mut self, type_: ::flatbuffers::WIPOffset<KeywordsInUnionUnionValue>) {
         self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(Table2::VT_TYPE_, type_);
     }
 

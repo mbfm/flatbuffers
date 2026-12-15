@@ -101,3 +101,4 @@ impl<'a> ::flatbuffers::Verifiable for EnumInNestedNS {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for EnumInNestedNS {}
+

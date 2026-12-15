@@ -138,13 +138,7 @@ impl ::flatbuffers::Verifiable for TableInFirstNS<'_> {
         v.visit_table(pos)?
             .visit_field::<::flatbuffers::ForwardsUOffset<namespace_b::TableInNestedNS>>("foo_table", Self::VT_FOO_TABLE, false)?
             .visit_field::<namespace_b::EnumInNestedNS>("foo_enum", Self::VT_FOO_ENUM, false)?
-            .visit_union::<namespace_b::UnionInNestedNS, _>("foo_union_type", Self::VT_FOO_UNION_TYPE, "foo_union", Self::VT_FOO_UNION, false, |key, v, pos| {
-                match key {
-                    namespace_b::UnionInNestedNS::TableInNestedNS => v.verify_union_variant::<::flatbuffers::ForwardsUOffset<namespace_b::TableInNestedNS>>("namespace_b::UnionInNestedNS::TableInNestedNS", pos),
-                    _ => Ok(()),
-                }
-            })?
-            .visit_field::<namespace_b::StructInNestedNS>("foo_struct", Self::VT_FOO_STRUCT, false)?
+            .visit_union::<namespace_b::UnionInNestedNSUnionValue>("foo_union_type", Self::VT_FOO_UNION_TYPE, "foo_union", Self::VT_FOO_UNION, false)?        .visit_field::<namespace_b::StructInNestedNS>("foo_struct", Self::VT_FOO_STRUCT, false)?
             .finish();
         Ok(())
     }
@@ -154,7 +148,7 @@ pub struct TableInFirstNSArgs<'a> {
     pub foo_table: Option<::flatbuffers::WIPOffset<namespace_b::TableInNestedNS<'a>>>,
     pub foo_enum: namespace_b::EnumInNestedNS,
     pub foo_union_type: namespace_b::UnionInNestedNS,
-    pub foo_union: Option<::flatbuffers::WIPOffset<::flatbuffers::UnionWIPOffset>>,
+    pub foo_union: Option<::flatbuffers::WIPOffset<namespace_b::UnionInNestedNSUnionValue>>,
     pub foo_struct: Option<&'a namespace_b::StructInNestedNS>,
 }
 
@@ -193,7 +187,7 @@ impl<'a: 'b, 'b, A: ::flatbuffers::Allocator + 'a> TableInFirstNSBuilder<'a, 'b,
     }
 
     #[inline]
-    pub fn add_foo_union(&mut self, foo_union: ::flatbuffers::WIPOffset<::flatbuffers::UnionWIPOffset>) {
+    pub fn add_foo_union(&mut self, foo_union: ::flatbuffers::WIPOffset<namespace_b::UnionInNestedNSUnionValue>) {
         self.fbb_.push_slot_always::<::flatbuffers::WIPOffset<_>>(TableInFirstNS::VT_FOO_UNION, foo_union);
     }
 

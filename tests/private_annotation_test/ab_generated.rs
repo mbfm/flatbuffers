@@ -97,3 +97,4 @@ impl<'a> ::flatbuffers::Verifiable for AB {
 }
 
 impl ::flatbuffers::SimpleToVerifyInSlice for AB {}
+

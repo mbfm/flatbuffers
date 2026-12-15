@@ -44,6 +44,21 @@ impl KeywordsInUnion {
             _ => None,
         }
     }
+
+    #[inline]
+    pub fn tag_as_static_(
+        o: flatbuffers::WIPOffset<KeywordsInTable>,
+    ) -> flatbuffers::UnionWIPOffset<KeywordsInUnionUnionValue> {
+      flatbuffers::UnionWIPOffset::new(Self::static, flatbuffers::WIPOffset::new(o.value()))
+    }
+
+    #[inline]
+    pub fn tag_as_internal(
+        o: flatbuffers::WIPOffset<KeywordsInTable>,
+    ) -> flatbuffers::UnionWIPOffset<KeywordsInUnionUnionValue> {
+      flatbuffers::UnionWIPOffset::new(Self::internal, flatbuffers::WIPOffset::new(o.value()))
+    }
+
 }
 
 impl ::core::fmt::Debug for KeywordsInUnion {
@@ -102,7 +117,76 @@ impl<'a> ::flatbuffers::Verifiable for KeywordsInUnion {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for KeywordsInUnion {}
 
+
 pub struct KeywordsInUnionUnionTableOffset {}
+impl From<KeywordsInUnion> for u8 {
+  #[inline]
+  fn from(v: KeywordsInUnion) -> u8 {
+    v.0
+  }
+}
+
+impl<'a: 'b, 'b> ::flatbuffers::BuildVector<'a, 'b> for KeywordsInUnion {
+  type VectorBuilder = KeywordsInUnionVectorBuilder<'a, 'b>;
+}
+
+pub struct KeywordsInUnionVectorBuilder<'a: 'b, 'b> {
+  fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a>,
+  num_items: usize,
+}
+
+impl<'a: 'b, 'b> KeywordsInUnionVectorBuilder<'a, 'b> {
+  #[inline]
+  pub fn new(fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a>, num_items: usize) -> Self {
+    fbb.start_union_vector::<KeywordsInUnionUnionValue>(num_items);
+    Self { fbb, num_items }
+  }
+
+  #[inline]
+  pub fn finish(&mut self) -> ::flatbuffers::UnionVectorWIPOffsets<'a, KeywordsInUnionUnionValue> {
+    self.fbb.end_union_vector(self.num_items)
+  }
+
+  #[inline]
+  pub fn push_as_static_(&mut self, o: ::flatbuffers::WIPOffset<KeywordsInTable>) {
+    self.fbb.push_union_vector_item(KeywordsInUnion::tag_as_static_(o));
+  }
+
+  #[inline]
+  pub fn push_as_internal(&mut self, o: ::flatbuffers::WIPOffset<KeywordsInTable>) {
+    self.fbb.push_union_vector_item(KeywordsInUnion::tag_as_internal(o));
+  }
+
+}
+
+pub struct KeywordsInUnionUnionValue {}
+
+impl flatbuffers::TaggedUnion for KeywordsInUnionUnionValue {
+  type Tag = KeywordsInUnion;
+}
+
+impl<'a> flatbuffers::UnionVerifiable<'a> for KeywordsInUnionUnionValue {
+  fn run_union_verifier(
+    v: &mut flatbuffers::Verifier,
+    tag: <<Self as flatbuffers::TaggedUnion>::Tag as flatbuffers::Follow<'a>>::Inner,
+    pos: usize,
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    match tag {
+      KeywordsInUnion::static_ => v
+        .verify_union_variant::<flatbuffers::ForwardsUOffset<KeywordsInTable>>(
+          "KeywordsInUnion::static_",
+          pos,
+        ),
+      KeywordsInUnion::internal => v
+        .verify_union_variant::<flatbuffers::ForwardsUOffset<KeywordsInTable>>(
+          "KeywordsInUnion::internal",
+          pos,
+        ),
+      _ => Ok(()),
+    }
+  }
+}
+
 
 #[allow(clippy::upper_case_acronyms)]
 #[non_exhaustive]
@@ -128,16 +212,16 @@ impl KeywordsInUnionT {
         }
     }
 
-    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(&self, fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>) -> Option<::flatbuffers::WIPOffset<::flatbuffers::UnionWIPOffset>> {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(&self, fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>) -> Option<::flatbuffers::WIPOffset<KeywordsInUnionUnionValue>> {
         match self {
             Self::NONE => None,
-            Self::Static_(v) => Some(v.pack(fbb).as_union_value()),
-            Self::Internal(v) => Some(v.pack(fbb).as_union_value()),
+            Self::Static_(v) => Some(KeywordsInUnion::tag_as_static_(v.pack(fbb)).value_offset()),
+            Self::Internal(v) => Some(KeywordsInUnion::tag_as_internal(v.pack(fbb)).value_offset()),
         }
     }
 
     /// If the union variant matches, return the owned KeywordsInTableT, setting the union to NONE.
-    pub fn take_static_(&mut self) -> Option<alloc::boxed::Box<KeywordsInTableT>> {
+    pub fn take_static_(&mut self) -> Option<alloc::boxed::Box<KeywordsInTable>> {
         if let Self::Static_(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::Static_(w) = v {
@@ -161,7 +245,7 @@ impl KeywordsInUnionT {
     }
 
     /// If the union variant matches, return the owned KeywordsInTableT, setting the union to NONE.
-    pub fn take_internal(&mut self) -> Option<alloc::boxed::Box<KeywordsInTableT>> {
+    pub fn take_internal(&mut self) -> Option<alloc::boxed::Box<KeywordsInTable>> {
         if let Self::Internal(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::Internal(w) = v {

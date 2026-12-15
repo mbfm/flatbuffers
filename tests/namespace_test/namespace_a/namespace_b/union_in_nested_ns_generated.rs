@@ -40,6 +40,14 @@ impl UnionInNestedNS {
             _ => None,
         }
     }
+
+    #[inline]
+    pub fn tag_as_table_in_nested_ns(
+        o: flatbuffers::WIPOffset<TableInNestedNS>,
+    ) -> flatbuffers::UnionWIPOffset<UnionInNestedNSUnionValue> {
+      flatbuffers::UnionWIPOffset::new(Self::TableInNestedNS, flatbuffers::WIPOffset::new(o.value()))
+    }
+
 }
 
 impl ::core::fmt::Debug for UnionInNestedNS {
@@ -98,7 +106,66 @@ impl<'a> ::flatbuffers::Verifiable for UnionInNestedNS {
 
 impl ::flatbuffers::SimpleToVerifyInSlice for UnionInNestedNS {}
 
+
 pub struct UnionInNestedNSUnionTableOffset {}
+impl From<UnionInNestedNS> for u8 {
+  #[inline]
+  fn from(v: UnionInNestedNS) -> u8 {
+    v.0
+  }
+}
+
+impl<'a: 'b, 'b> ::flatbuffers::BuildVector<'a, 'b> for UnionInNestedNS {
+  type VectorBuilder = UnionInNestedNSVectorBuilder<'a, 'b>;
+}
+
+pub struct UnionInNestedNSVectorBuilder<'a: 'b, 'b> {
+  fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a>,
+  num_items: usize,
+}
+
+impl<'a: 'b, 'b> UnionInNestedNSVectorBuilder<'a, 'b> {
+  #[inline]
+  pub fn new(fbb: &'b mut ::flatbuffers::FlatBufferBuilder<'a>, num_items: usize) -> Self {
+    fbb.start_union_vector::<UnionInNestedNSUnionValue>(num_items);
+    Self { fbb, num_items }
+  }
+
+  #[inline]
+  pub fn finish(&mut self) -> ::flatbuffers::UnionVectorWIPOffsets<'a, UnionInNestedNSUnionValue> {
+    self.fbb.end_union_vector(self.num_items)
+  }
+
+  #[inline]
+  pub fn push_as_table_in_nested_ns(&mut self, o: ::flatbuffers::WIPOffset<TableInNestedNS>) {
+    self.fbb.push_union_vector_item(UnionInNestedNS::tag_as_table_in_nested_ns(o));
+  }
+
+}
+
+pub struct UnionInNestedNSUnionValue {}
+
+impl flatbuffers::TaggedUnion for UnionInNestedNSUnionValue {
+  type Tag = UnionInNestedNS;
+}
+
+impl<'a> flatbuffers::UnionVerifiable<'a> for UnionInNestedNSUnionValue {
+  fn run_union_verifier(
+    v: &mut flatbuffers::Verifier,
+    tag: <<Self as flatbuffers::TaggedUnion>::Tag as flatbuffers::Follow<'a>>::Inner,
+    pos: usize,
+  ) -> Result<(), flatbuffers::InvalidFlatbuffer> {
+    match tag {
+      UnionInNestedNS::TableInNestedNS => v
+        .verify_union_variant::<flatbuffers::ForwardsUOffset<TableInNestedNS>>(
+          "UnionInNestedNS::TableInNestedNS",
+          pos,
+        ),
+      _ => Ok(()),
+    }
+  }
+}
+
 
 #[allow(clippy::upper_case_acronyms)]
 #[non_exhaustive]
@@ -122,15 +189,15 @@ impl UnionInNestedNST {
         }
     }
 
-    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(&self, fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>) -> Option<::flatbuffers::WIPOffset<::flatbuffers::UnionWIPOffset>> {
+    pub fn pack<'b, A: ::flatbuffers::Allocator + 'b>(&self, fbb: &mut ::flatbuffers::FlatBufferBuilder<'b, A>) -> Option<::flatbuffers::WIPOffset<UnionInNestedNSUnionValue>> {
         match self {
             Self::NONE => None,
-            Self::TableInNestedNS(v) => Some(v.pack(fbb).as_union_value()),
+            Self::TableInNestedNS(v) => Some(UnionInNestedNS::tag_as_table_in_nested_ns(v.pack(fbb)).value_offset()),
         }
     }
 
     /// If the union variant matches, return the owned TableInNestedNST, setting the union to NONE.
-    pub fn take_table_in_nested_ns(&mut self) -> Option<alloc::boxed::Box<TableInNestedNST>> {
+    pub fn take_table_in_nested_ns(&mut self) -> Option<alloc::boxed::Box<TableInNestedNS>> {
         if let Self::TableInNestedNS(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::TableInNestedNS(w) = v {
