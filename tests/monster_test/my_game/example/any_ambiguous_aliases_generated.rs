@@ -245,7 +245,7 @@ impl AnyAmbiguousAliasesT {
     }
 
     /// If the union variant matches, return the owned MonsterT, setting the union to NONE.
-    pub fn take_m1(&mut self) -> Option<alloc::boxed::Box<MonsterT>> {
+    pub fn take_m1(&mut self) -> Option<alloc::boxed::Box<Monster>> {
         if let Self::M1(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::M1(w) = v {
@@ -269,7 +269,7 @@ impl AnyAmbiguousAliasesT {
     }
 
     /// If the union variant matches, return the owned MonsterT, setting the union to NONE.
-    pub fn take_m2(&mut self) -> Option<alloc::boxed::Box<MonsterT>> {
+    pub fn take_m2(&mut self) -> Option<alloc::boxed::Box<Monster>> {
         if let Self::M2(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::M2(w) = v {
@@ -293,7 +293,7 @@ impl AnyAmbiguousAliasesT {
     }
 
     /// If the union variant matches, return the owned MonsterT, setting the union to NONE.
-    pub fn take_m3(&mut self) -> Option<alloc::boxed::Box<MonsterT>> {
+    pub fn take_m3(&mut self) -> Option<alloc::boxed::Box<Monster>> {
         if let Self::M3(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::M3(w) = v {

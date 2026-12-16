@@ -197,7 +197,7 @@ impl FieldUnionT {
     }
 
     /// If the union variant matches, return the owned FieldTableT, setting the union to NONE.
-    pub fn take_f(&mut self) -> Option<alloc::boxed::Box<FieldTableT>> {
+    pub fn take_f(&mut self) -> Option<alloc::boxed::Box<FieldTable>> {
         if let Self::F(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::F(w) = v {

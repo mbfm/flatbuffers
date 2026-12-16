@@ -245,7 +245,7 @@ impl GameMessageT {
     }
 
     /// If the union variant matches, return the owned PlayerStatEventT, setting the union to NONE.
-    pub fn take_player_stat_event(&mut self) -> Option<alloc::boxed::Box<PlayerStatEventT>> {
+    pub fn take_player_stat_event(&mut self) -> Option<alloc::boxed::Box<PlayerStatEvent>> {
         if let Self::PlayerStatEvent(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::PlayerStatEvent(w) = v {
@@ -269,7 +269,7 @@ impl GameMessageT {
     }
 
     /// If the union variant matches, return the owned PlayerSpectateT, setting the union to NONE.
-    pub fn take_player_spectate(&mut self) -> Option<alloc::boxed::Box<PlayerSpectateT>> {
+    pub fn take_player_spectate(&mut self) -> Option<alloc::boxed::Box<PlayerSpectate>> {
         if let Self::PlayerSpectate(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::PlayerSpectate(w) = v {
@@ -293,7 +293,7 @@ impl GameMessageT {
     }
 
     /// If the union variant matches, return the owned PlayerInputChangeT, setting the union to NONE.
-    pub fn take_player_input_change(&mut self) -> Option<alloc::boxed::Box<PlayerInputChangeT>> {
+    pub fn take_player_input_change(&mut self) -> Option<alloc::boxed::Box<PlayerInputChange>> {
         if let Self::PlayerInputChange(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::PlayerInputChange(w) = v {

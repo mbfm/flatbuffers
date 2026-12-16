@@ -221,7 +221,7 @@ impl AnyT {
     }
 
     /// If the union variant matches, return the owned GameT, setting the union to NONE.
-    pub fn take_game(&mut self) -> Option<alloc::boxed::Box<GameT>> {
+    pub fn take_game(&mut self) -> Option<alloc::boxed::Box<Game>> {
         if let Self::Game(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::Game(w) = v {
@@ -245,7 +245,7 @@ impl AnyT {
     }
 
     /// If the union variant matches, return the owned AnnotationsT, setting the union to NONE.
-    pub fn take_annotations(&mut self) -> Option<alloc::boxed::Box<AnnotationsT>> {
+    pub fn take_annotations(&mut self) -> Option<alloc::boxed::Box<Annotations>> {
         if let Self::Annotations(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::Annotations(w) = v {

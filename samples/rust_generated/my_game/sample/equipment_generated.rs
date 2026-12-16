@@ -197,7 +197,7 @@ impl EquipmentT {
     }
 
     /// If the union variant matches, return the owned WeaponT, setting the union to NONE.
-    pub fn take_weapon(&mut self) -> Option<alloc::boxed::Box<WeaponT>> {
+    pub fn take_weapon(&mut self) -> Option<alloc::boxed::Box<Weapon>> {
         if let Self::Weapon(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::Weapon(w) = v {

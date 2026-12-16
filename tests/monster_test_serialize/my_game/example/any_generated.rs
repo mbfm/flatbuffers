@@ -275,7 +275,7 @@ impl AnyT {
     }
 
     /// If the union variant matches, return the owned MonsterT, setting the union to NONE.
-    pub fn take_monster(&mut self) -> Option<alloc::boxed::Box<MonsterT>> {
+    pub fn take_monster(&mut self) -> Option<alloc::boxed::Box<Monster>> {
         if let Self::Monster(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::Monster(w) = v {
@@ -299,7 +299,7 @@ impl AnyT {
     }
 
     /// If the union variant matches, return the owned TestSimpleTableWithEnumT, setting the union to NONE.
-    pub fn take_test_simple_table_with_enum(&mut self) -> Option<alloc::boxed::Box<TestSimpleTableWithEnumT>> {
+    pub fn take_test_simple_table_with_enum(&mut self) -> Option<alloc::boxed::Box<TestSimpleTableWithEnum>> {
         if let Self::TestSimpleTableWithEnum(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::TestSimpleTableWithEnum(w) = v {
@@ -323,7 +323,7 @@ impl AnyT {
     }
 
     /// If the union variant matches, return the owned super::example_2::MonsterT, setting the union to NONE.
-    pub fn take_my_game_example_2_monster(&mut self) -> Option<alloc::boxed::Box<super::example_2::MonsterT>> {
+    pub fn take_my_game_example_2_monster(&mut self) -> Option<alloc::boxed::Box<super::example_2::Monster>> {
         if let Self::MyGameExample2Monster(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::MyGameExample2Monster(w) = v {

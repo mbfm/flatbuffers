@@ -49,7 +49,7 @@ impl KeywordsInUnion {
     pub fn tag_as_static_(
         o: flatbuffers::WIPOffset<KeywordsInTable>,
     ) -> flatbuffers::UnionWIPOffset<KeywordsInUnionUnionValue> {
-      flatbuffers::UnionWIPOffset::new(Self::static_, flatbuffers::WIPOffset::new(o.value()))
+      flatbuffers::UnionWIPOffset::new(Self::static, flatbuffers::WIPOffset::new(o.value()))
     }
 
     #[inline]
@@ -221,7 +221,7 @@ impl KeywordsInUnionT {
     }
 
     /// If the union variant matches, return the owned KeywordsInTableT, setting the union to NONE.
-    pub fn take_static_(&mut self) -> Option<alloc::boxed::Box<KeywordsInTableT>> {
+    pub fn take_static_(&mut self) -> Option<alloc::boxed::Box<KeywordsInTable>> {
         if let Self::Static_(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::Static_(w) = v {
@@ -245,7 +245,7 @@ impl KeywordsInUnionT {
     }
 
     /// If the union variant matches, return the owned KeywordsInTableT, setting the union to NONE.
-    pub fn take_internal(&mut self) -> Option<alloc::boxed::Box<KeywordsInTableT>> {
+    pub fn take_internal(&mut self) -> Option<alloc::boxed::Box<KeywordsInTable>> {
         if let Self::Internal(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::Internal(w) = v {
