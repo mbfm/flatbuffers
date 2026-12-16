@@ -76,7 +76,7 @@ fn main() {
             color: Color::Red,
             weapons: Some(weapons),
             equipped_type: Equipment::Weapon,
-            equipped: Some(axe.as_union_value()),
+            equipped: Some(Equipment::tag_as_weapon(axe).value_offset()),
             //path: Some(path),
             ..Default::default()
         },

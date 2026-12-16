@@ -30,14 +30,16 @@ fn create_serialized_example_with_generated_code(builder: &mut flatbuffers::Flat
             pos: Some(&pos),
             test_type: my_game::example::Any::Monster,
             test: Some(
-                my_game::example::Monster::create(
-                    builder,
-                    &my_game::example::MonsterArgs {
-                        name: Some(fred_name),
-                        ..Default::default()
-                    },
+                my_game::example::Any::tag_as_monster(
+                    my_game::example::Monster::create(
+                        builder,
+                        &my_game::example::MonsterArgs {
+                            name: Some(fred_name),
+                            ..Default::default()
+                        },
+                    )
                 )
-                .as_union_value(),
+                .value_offset(),
             ),
             inventory: Some(builder.create_vector(&[0u8, 1, 2, 3, 4])),
             test4: Some(builder.create_vector(&[

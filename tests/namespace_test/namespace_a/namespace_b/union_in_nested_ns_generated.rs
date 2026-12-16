@@ -197,7 +197,7 @@ impl UnionInNestedNST {
     }
 
     /// If the union variant matches, return the owned TableInNestedNST, setting the union to NONE.
-    pub fn take_table_in_nested_ns(&mut self) -> Option<alloc::boxed::Box<TableInNestedNS>> {
+    pub fn take_table_in_nested_ns(&mut self) -> Option<alloc::boxed::Box<TableInNestedNST>> {
         if let Self::TableInNestedNS(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::TableInNestedNS(w) = v {

@@ -245,7 +245,7 @@ impl AnyUniqueAliasesT {
     }
 
     /// If the union variant matches, return the owned MonsterT, setting the union to NONE.
-    pub fn take_m(&mut self) -> Option<alloc::boxed::Box<Monster>> {
+    pub fn take_m(&mut self) -> Option<alloc::boxed::Box<MonsterT>> {
         if let Self::M(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::M(w) = v {
@@ -269,7 +269,7 @@ impl AnyUniqueAliasesT {
     }
 
     /// If the union variant matches, return the owned TestSimpleTableWithEnumT, setting the union to NONE.
-    pub fn take_ts(&mut self) -> Option<alloc::boxed::Box<TestSimpleTableWithEnum>> {
+    pub fn take_ts(&mut self) -> Option<alloc::boxed::Box<TestSimpleTableWithEnumT>> {
         if let Self::TS(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::TS(w) = v {
@@ -293,7 +293,7 @@ impl AnyUniqueAliasesT {
     }
 
     /// If the union variant matches, return the owned super::example_2::MonsterT, setting the union to NONE.
-    pub fn take_m2(&mut self) -> Option<alloc::boxed::Box<super::example_2::Monster>> {
+    pub fn take_m2(&mut self) -> Option<alloc::boxed::Box<super::example_2::MonsterT>> {
         if let Self::M2(_) = self {
             let v = ::core::mem::replace(self, Self::NONE);
             if let Self::M2(w) = v {

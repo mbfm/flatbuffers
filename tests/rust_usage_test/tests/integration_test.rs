@@ -232,10 +232,12 @@ fn create_serialized_example_with_generated_code(builder: &mut flatbuffers::Flat
             name: Some(builder.create_string("MyMonster")),
             pos: Some(&pos),
             test_type: my_game::example::Any::Monster,
-            test: Some(my_game::example::Monster::create(builder, &my_game::example::MonsterArgs{
-                name: Some(fred_name),
-                ..Default::default()
-            }).as_union_value()),
+            test: Some(my_game::example::Any::tag_as_monster(
+                my_game::example::Monster::create(builder, &my_game::example::MonsterArgs{
+                    name: Some(fred_name),
+                    ..Default::default()
+                })
+            ).value_offset()),
             inventory: Some(builder.create_vector(&[0u8, 1, 2, 3, 4])),
             test4: Some(builder.create_vector(&[my_game::example::Test::new(10, 20),
                                                        my_game::example::Test::new(30, 40)])),
@@ -698,7 +700,7 @@ mod roundtrip_generated_code {
             let outer = my_game::example::Monster::create(b, &my_game::example::MonsterArgs{
                 name: Some(name_outer),
                 test_type: my_game::example::Any::Monster,
-                test: Some(inner.as_union_value()),
+                test: Some(my_game::example::Any::tag_as_monster(inner).value_offset()),
                 ..Default::default()
             });
             my_game::example::finish_monster_buffer(b, outer);
